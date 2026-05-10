@@ -3,51 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Movers 單字王 - 互動學習系統</title>
+    <title>Movers 單字王 - 拼字計分版</title>
     <style>
         :root { --primary: #4a90e2; --secondary: #2ecc71; --accent: #f1c40f; --danger: #e74c3c; --bg: #f8f9fa; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--bg); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
         .nav-menu { background: white; width: 100%; display: flex; justify-content: center; gap: 10px; padding: 15px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); flex-wrap: wrap; }
         .nav-menu button { padding: 8px 15px; border: none; border-radius: 20px; cursor: pointer; background: #eee; transition: 0.3s; font-weight: bold; }
         .nav-menu button.active { background: var(--primary); color: white; }
         
-        .container { width: 90%; max-width: 600px; background: white; margin-top: 30px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; }
+        .container { width: 90%; max-width: 600px; background: white; margin-top: 20px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; }
+        .score-board { font-size: 1.5rem; color: var(--danger); font-weight: bold; margin-bottom: 10px; }
         
-        /* 單字卡樣式 */
-        .card { width: 100%; height: 250px; perspective: 1000px; cursor: pointer; margin: 20px 0; }
+        /* 拼字樣式 */
+        .spell-input { font-size: 1.8rem; padding: 12px; width: 85%; border: 2px solid #ddd; border-radius: 10px; text-align: center; margin-bottom: 10px; transition: 0.3s; }
+        .spell-input:focus { border-color: var(--primary); outline: none; }
+        .hint-text { color: #e67e22; font-family: monospace; font-size: 1.2rem; background: #fff3e0; padding: 5px 10px; border-radius: 5px; display: inline-block; margin: 10px 0; min-height: 1.2rem; }
+        
+        .card { width: 100%; height: 200px; perspective: 1000px; cursor: pointer; margin: 20px 0; }
         .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
         .card.is-flipped .card-inner { transform: rotateY(180deg); }
-        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 15px; border: 3px solid var(--primary); font-size: 2.5rem; font-weight: bold; }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 15px; border: 3px solid var(--primary); font-size: 2.5rem; font-weight: bold; background: white; color: var(--primary); }
         .card-back { background: var(--primary); color: white; transform: rotateY(180deg); font-size: 2rem; }
 
-        /* 選擇題樣式 */
         .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
-        .option-btn { padding: 15px; border: 2px solid #ddd; border-radius: 10px; background: white; cursor: pointer; font-size: 1.2rem; transition: 0.2s; }
-        .option-btn:hover { border-color: var(--primary); background: #f0f7ff; }
-        .option-btn.correct { background-color: var(--secondary); color: white; border-color: var(--secondary); }
-        .option-btn.wrong { background-color: var(--danger); color: white; border-color: var(--danger); }
+        .option-btn { padding: 15px; border: 2px solid #ddd; border-radius: 10px; background: white; cursor: pointer; font-size: 1.2rem; }
+        .option-btn.correct { background-color: var(--secondary); color: white; }
+        .option-btn.wrong { background-color: var(--danger); color: white; }
 
-        /* 拼字樣式 */
-        .spell-input { font-size: 1.8rem; padding: 10px; width: 80%; border: 2px solid #ddd; border-radius: 10px; text-align: center; margin-bottom: 10px; text-transform: lowercase; }
-        
         .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; }
         .btn-ctrl { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; background: #34495e; color: white; }
         .btn-speak { background: var(--accent); color: #333; font-size: 1.2rem; padding: 10px 25px; border-radius: 50px; border: none; cursor: pointer; margin: 10px; }
-        .status { color: #888; font-size: 0.9rem; margin-bottom: 10px; }
-        .feedback { font-weight: bold; margin-top: 10px; height: 20px; }
+        .feedback { font-weight: bold; margin-top: 10px; height: 30px; font-size: 1.2rem; }
     </style>
 </head>
 <body>
 
 <div class="nav-menu">
-    <button onclick="changeMode('card')" id="btn-card" class="active">單字卡複習</button>
-    <button onclick="changeMode('choice')" id="btn-choice">中翻英選擇</button>
-    <button onclick="changeMode('listen')" id="btn-listen">聽力測驗</button>
+    <button onclick="changeMode('card')" id="btn-card" class="active">單字卡</button>
+    <button onclick="changeMode('choice')" id="btn-choice">選擇題</button>
     <button onclick="changeMode('spell')" id="btn-spell">拼字挑戰</button>
 </div>
 
 <div class="container">
-    <div class="status" id="progress-text">進度：0 / 0</div>
+    <div class="score-board">學霸分數：<span id="score-val">100</span></div>
+    <div id="progress-text" style="color: #888; font-size: 0.9rem;">進度：0 / 0</div>
+    
     <div id="game-area"></div>
     
     <div class="controls">
@@ -58,45 +58,30 @@
 
 <script>
     const vocabulary = [
-        // 職業/人物
         ["clown", "小丑"], ["pirate", "海盜"], ["queen", "女王"], ["king", "國王"], ["driver", "司機"], ["pilot", "飛行員"], ["doctor", "醫生"], ["nurse", "護士"], ["farmer", "農夫"], ["artist", "藝術家"],
-        // 動物
         ["penguin", "企鵝"], ["dolphin", "海豚"], ["whale", "鯨魚"], ["panda", "熊貓"], ["tiger", "老虎"], ["lion", "獅子"], ["monkey", "猴子"], ["parrot", "鸚鵡"], ["snake", "蛇"], ["turtle", "烏龜"],
-        // 生活物品
         ["balloon", "氣球"], ["present", "禮物"], ["party", "派對"], ["cake", "蛋糕"], ["candle", "蠟燭"], ["invitation", "邀請卡"], ["music", "音樂"], ["dance", "跳舞"], ["game", "遊戲"], ["surprise", "驚喜"],
-        // 交通
         ["helicopter", "直升機"], ["scooter", "滑板車"], ["motorbike", "機車"], ["truck", "卡車"], ["ambulance", "救護車"], ["fire engine", "消防車"], ["taxi", "計程車"], ["bus", "公車"], ["train", "火車"], ["boat", "船"],
-        // 居家
         ["mirror", "鏡子"], ["shelf", "架子"], ["pillow", "枕頭"], ["blanket", "毛毯"], ["carpet", "地毯"], ["fridge", "冰箱"], ["oven", "烤箱"], ["lamp", "燈"], ["clock", "時鐘"], ["key", "鑰匙"],
-        // 自然
         ["forest", "森林"], ["island", "島"], ["mountain", "山"], ["lake", "湖"], ["beach", "海灘"], ["waterfall", "瀑布"], ["sky", "天空"], ["cloud", "雲"], ["rainbow", "彩虹"], ["star", "星星"],
-        // 文具/學校
         ["backpack", "背包"], ["notebook", "筆記本"], ["dictionary", "字典"], ["ruler", "尺"], ["eraser", "橡皮擦"], ["glue", "膠水"], ["scissors", "剪刀"], ["board", "黑板"], ["homework", "作業"], ["question", "問題"],
-        // 食物
         ["sandwich", "三明治"], ["noodles", "麵"], ["soup", "湯"], ["salad", "沙拉"], ["pancake", "鬆餅"], ["biscuit", "餅乾"], ["chocolate", "巧克力"], ["lemonade", "檸檬水"], ["juice", "果汁"], ["ice cream", "冰淇淋"],
-        // 衣物/運動
         ["jacket", "外套"], ["sweater", "毛衣"], ["jeans", "牛仔褲"], ["shorts", "短褲"], ["boots", "靴子"], ["scarf", "圍巾"], ["gloves", "手套"], ["belt", "皮帶"], ["cap", "帽子"], ["uniform", "制服"],
         ["football", "足球"], ["basketball", "籃球"], ["tennis", "網球"], ["swimming", "游泳"], ["skating", "溜冰"], ["fishing", "釣魚"], ["camping", "露營"], ["painting", "畫畫"], ["reading", "閱讀"], ["singing", "唱歌"],
-        // 星期 (新增)
         ["Monday", "星期一"], ["Tuesday", "星期二"], ["Wednesday", "星期三"], ["Thursday", "星期四"], ["Friday", "星期五"], ["Saturday", "星期六"], ["Sunday", "星期日"],
-        // 顏色 (新增)
         ["red", "紅色"], ["blue", "藍色"], ["green", "綠色"], ["yellow", "黃色"], ["pink", "粉紅色"], ["purple", "紫色"], ["orange", "橘色"], ["black", "黑色"], ["white", "白色"], ["brown", "棕色"]
     ];
 
     let currentMode = 'card';
     let currentIndex = 0;
     let quizData = [...vocabulary];
-
-    function shuffle(array) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-    }
+    let score = 100;
+    let errorCount = 0; // 記錄當前單字的錯誤次數
 
     function changeMode(mode) {
         currentMode = mode;
         currentIndex = 0;
+        errorCount = 0;
         shuffle(quizData);
         document.querySelectorAll('.nav-menu button').forEach(btn => btn.classList.remove('active'));
         document.getElementById(`btn-${mode}`).classList.add('active');
@@ -107,110 +92,114 @@
         const area = document.getElementById('game-area');
         const word = quizData[currentIndex];
         document.getElementById('progress-text').innerText = `進度：${currentIndex + 1} / ${quizData.length}`;
+        errorCount = 0; // 換題時重置錯誤次數
         
         area.innerHTML = '';
         
         if (currentMode === 'card') {
             area.innerHTML = `
-                <div class="card" id="main-card" onclick="this.classList.toggle('is-flipped')">
+                <div class="card" onclick="this.classList.toggle('is-flipped')">
                     <div class="card-inner">
-                        <div class="card-face card-front">${word[0]}</div>
+                        <div class="card-face">${word[0]}</div>
                         <div class="card-face card-back">${word[1]}</div>
                     </div>
                 </div>
                 <button class="btn-speak" onclick="speak('${word[0]}')">🔊 聽發音</button>
             `;
         } 
-        else if (currentMode === 'choice' || currentMode === 'listen') {
-            const isListen = currentMode === 'listen';
-            const questionHtml = isListen 
-                ? `<button class="btn-speak" onclick="speak('${word[0]}')">🔊 點我聽題目</button>` 
-                : `<h2 style="font-size:2.5rem">${word[1]}</h2>`;
-            
-            area.innerHTML = questionHtml + `<div class="options-grid" id="options"></div><div class="feedback" id="fb"></div>`;
-            
-            let options = [word[0]];
-            while(options.length < 4) {
-                let randomWord = vocabulary[Math.floor(Math.random() * vocabulary.length)][0];
-                if(!options.includes(randomWord)) options.push(randomWord);
+        else if (currentMode === 'choice') {
+            area.innerHTML = `<h2>${word[1]}</h2><div class="options-grid" id="options"></div><div class="feedback" id="fb"></div>`;
+            let opts = [word[0]];
+            while(opts.length < 4) {
+                let r = vocabulary[Math.floor(Math.random() * vocabulary.length)][0];
+                if(!opts.includes(r)) opts.push(r);
             }
-            shuffle(options);
-            
-            const optDiv = document.getElementById('options');
-            options.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.innerText = opt;
-                btn.onclick = () => checkChoice(opt, word[0], btn);
-                optDiv.appendChild(btn);
+            shuffle(opts);
+            opts.forEach(o => {
+                const b = document.createElement('button');
+                b.className = 'option-btn';
+                b.innerText = o;
+                b.onclick = () => {
+                    if(o === word[0]) { b.classList.add('correct'); setTimeout(nextWord, 800); }
+                    else { b.classList.add('wrong'); updateScore(0.5); }
+                };
+                document.getElementById('options').appendChild(b);
             });
         }
         else if (currentMode === 'spell') {
             area.innerHTML = `
-                <h2 style="font-size:2rem">${word[1]}</h2>
-                <p style="color:#aaa">提示：${word[0].length} 個字母</p>
-                <input type="text" id="spell-in" class="spell-input" placeholder="請輸入英文..." autocomplete="off">
+                <h2 style="font-size:2rem; color:#2c3e50;">${word[1]}</h2>
+                <div id="hint-box" class="hint-text">請輸入單字</div><br>
+                <input type="text" id="spell-in" class="spell-input" placeholder="Type here..." autocomplete="off">
                 <div class="feedback" id="fb"></div>
-                <br><button class="btn-speak" onclick="speak('${word[0]}')">🔊 聽提示</button>
+                <br><button class="btn-speak" onclick="speak('${word[0]}')">🔊 聽題目發音</button>
             `;
             const input = document.getElementById('spell-in');
             input.focus();
-            input.onkeyup = (e) => {
-                if(e.key === 'Enter') checkSpell(input.value, word[0]);
-            };
+            input.onkeyup = (e) => { if(e.key === 'Enter') handleSpell(input.value.trim(), word[0]); };
         }
     }
 
-    function checkChoice(selected, correct, btn) {
+    function handleSpell(inputVal, answer) {
         const fb = document.getElementById('fb');
-        if(selected === correct) {
-            btn.classList.add('correct');
-            fb.innerHTML = '<span style="color:green">答對了！🌟</span>';
-            speak(correct);
+        const hintBox = document.getElementById('hint-box');
+        const inputField = document.getElementById('spell-in');
+
+        if (inputVal.toLowerCase() === answer.toLowerCase()) {
+            fb.innerHTML = '<span style="color:green">太棒了！答對了 🌟</span>';
+            speak(answer);
             setTimeout(nextWord, 1000);
         } else {
-            btn.classList.add('wrong');
-            fb.innerHTML = '<span style="color:red">再試一次！</span>';
+            errorCount++;
+            updateScore(0.5);
+            inputField.value = ''; // 清空輸入框
+            
+            if (errorCount === 1) {
+                // 第一次錯誤：給第一個錯的字母提示
+                let hint = "";
+                for(let i=0; i<answer.length; i++) {
+                    if (inputVal[i] && inputVal[i].toLowerCase() === answer[i].toLowerCase()) {
+                        hint += answer[i];
+                    } else {
+                        hint += answer[i] + "_".repeat(answer.length - i - 1);
+                        break;
+                    }
+                }
+                fb.innerHTML = '<span style="color:red">拼錯囉！再想一下</span>';
+                hintBox.innerText = `提示：${hint}`;
+            } else {
+                // 第二次錯誤：直接給答案
+                fb.innerHTML = '<span style="color:var(--danger)">記起來喔！正確答案是：</span>';
+                hintBox.innerText = answer.toUpperCase();
+                hintBox.style.color = "var(--danger)";
+                speak(answer);
+                // 讓學生看 2 秒答案後自動跳下一題
+                setTimeout(nextWord, 2500);
+            }
         }
     }
 
-    function checkSpell(val, correct) {
-        const fb = document.getElementById('fb');
-        if(val.toLowerCase().trim() === correct.toLowerCase()) {
-            fb.innerHTML = '<span style="color:green">拼對了！太強了！</span>';
-            speak(correct);
-            setTimeout(nextWord, 1000);
-        } else {
-            fb.innerHTML = '<span style="color:red">拼法不對喔，再檢查一下！</span>';
-        }
+    function updateScore(points) {
+        score -= points;
+        document.getElementById('score-val').innerText = score.toFixed(1);
     }
 
-    function speak(text) {
-        const msg = new SpeechSynthesisUtterance(text);
-        msg.lang = 'en-US';
-        window.speechSynthesis.speak(msg);
+    function shuffle(arr) { arr.sort(() => Math.random() - 0.5); }
+    function speak(t) { 
+        const m = new SpeechSynthesisUtterance(t); 
+        m.lang = 'en-US'; 
+        window.speechSynthesis.speak(m); 
     }
 
     function nextWord() {
-        if (currentIndex < quizData.length - 1) {
-            currentIndex++;
-            renderStep();
-        } else {
-            alert("全部完成了！即將重新隨琪開始。");
-            currentIndex = 0;
-            shuffle(quizData);
-            renderStep();
-        }
+        if (currentIndex < quizData.length - 1) { currentIndex++; renderStep(); }
+        else { alert("測驗結束！您的最終分數是：" + score); currentIndex = 0; shuffle(quizData); renderStep(); }
     }
 
     function prevWord() {
-        if (currentIndex > 0) {
-            currentIndex--;
-            renderStep();
-        }
+        if (currentIndex > 0) { currentIndex--; renderStep(); }
     }
 
-    // 初始化
     shuffle(quizData);
     renderStep();
 </script>
